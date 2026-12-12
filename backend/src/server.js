@@ -73,6 +73,7 @@ async function checkDatabase(_req, res) {
 
 app.get('/ready', checkDatabase);
 app.get('/api/health', checkDatabase);
+app.get('/health1', checkDatabase);
 
 app.post('/api/auth/register', authLimiter, register);
 app.post('/api/auth/login', authLimiter, login);
