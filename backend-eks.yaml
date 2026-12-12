@@ -1,0 +1,64 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: welcome-api
+  namespace: default
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: welcome-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: welcome-api
+  template:
+    metadata:
+      labels:
+        app: welcome-api
+    spec:
+      serviceAccountName: welcome-api
+      containers:
+        - name: api
+          image: 020502037546.dkr.ecr.ap-southeast-2.amazonaws.com/aws-k8-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: AWS_REGION
+              value: "ap-southeast-2"
+            - name: DATABASE_NAME
+              value: "postgres"
+            - name: DATABASE_HOST
+              value: "aws-backend.cncgkiqiuutd.ap-southeast-2.rds.amazonaws.com"
+            - name: DATABASE_SECRET_ID
+              value: "arn:aws:secretsmanager:ap-southeast-2:020502037546:secret:rds!db-e1e861de-ee16-412d-86b3-b9f186fd4641-0tfcrq"
+            - name: APP_SECRET_ID
+              value: "welcomeappsecret"
+            - name: DATABASE_SSL
+              value: "true"
+            - name: CORS_ORIGINS
+              value: "https://d1zmyltex9s6gq.cloudfront.net"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: welcome-api
+spec:
+  type: LoadBalancer
+  selector:
+    app: welcome-api
+  ports:
+    - port: 3000
+      targetPort: 3000
