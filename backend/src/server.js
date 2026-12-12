@@ -56,6 +56,7 @@ const authLimiter = rateLimit({
   message: { error: 'Too many attempts. Please wait a little and try again.' },
 });
 
+// Keep liveness independent of the database; /ready checks database connectivity.
 app.get('/health', (_req, res) => {
   return res.json({ status: 'ok' });
 });
