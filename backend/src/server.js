@@ -61,10 +61,10 @@ app.get('/health', (_req, res) => {
   return res.json({ status: 'ok' });
 });
 
-async function checkDatabase(_req, res) {
+async function checkDatabase(_req, res, responseData = {}) {
   try {
     await pool.query('SELECT 1');
-    return res.json({ status: 'ok' });
+    return res.json({ status: 'ok', ...responseData });
   } catch (error) {
     console.error('Database readiness check failed:', error.message);
     return res.status(503).json({ status: 'unavailable' });
@@ -74,7 +74,7 @@ async function checkDatabase(_req, res) {
 app.get('/ready', checkDatabase);
 app.get('/api/health', checkDatabase);
 app.get('/health1', checkDatabase);
-app.get('/api/health1', checkDatabase);
+app.get('/api/health1', (req, res) => checkDatabase(req, res, { rollout: 'health1-check-v1' }));
 
 app.post('/api/auth/register', authLimiter, register);
 app.post('/api/auth/login', authLimiter, login);
